@@ -30,24 +30,37 @@ for testing.
 
 ### Prerequisites
 
-Rust toolchain, `wasm32-unknown-unknown` target, Stellar CLI, Git, and a
-Stellar Testnet identity managed securely by the CLI. Check the Soroban
-documentation for currently supported versions and install the matching
-toolchain.
+Rust stable 1.91.0 or later, the `wasm32v1-none` target, Stellar CLI,
+and Git. A Stellar Testnet identity is only needed for Testnet operations;
+manage it securely through the CLI. Match the CLI major version to the
+Soroban SDK major version. The current workspace pins Soroban SDK 30.1.0.
 
 ### Local setup
 
+The verified toolchain on 2026-12-21 was Rust 1.100.1, Cargo 1.100.1,
+Stellar CLI 30.1.0, and the `wasm32v1-none` target. Install or update Rust
+and add the target with:
+
 ``` bash
 rustup update stable
-rustup target add wasm32-unknown-unknown
-cargo install --locked stellar-cli
-cargo new --lib trinity-escrow
-cd trinity-escrow
+rustup target add wasm32v1-none
 ```
 
-Configure the crate as a Soroban contract using the current official
-Soroban SDK and examples. Pin compatible dependency versions and record
-toolchain versions.
+On Windows, install the tested Stellar CLI release with:
+
+``` powershell
+winget install --id Stellar.StellarCLI --version 30.1.0
+```
+
+Alternatively, install from source with
+`cargo install --locked stellar-cli --version 30.1.0`. Confirm setup with
+`rustc --version`, `cargo --version`, `rustup target list --installed`,
+and `stellar --version`.
+
+The Soroban workspace is rooted at this repository. Its
+`contracts/trinity-escrow` crate pins `soroban-sdk` 30.1.0. Run the
+contract tests with `cargo test -p trinity-escrow` and build its WebAssembly
+artifact with `stellar contract build --package trinity-escrow`.
 
 ### Environment configuration
 
