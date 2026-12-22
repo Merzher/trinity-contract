@@ -1,5 +1,14 @@
 #![no_std]
 
+mod errors;
+mod events;
+mod logic;
+mod storage;
+mod types;
+
+pub use errors::ContractError;
+pub use types::EscrowStatus;
+
 use soroban_sdk::{contract, contractimpl, Env};
 
 #[contract]
@@ -7,21 +16,10 @@ pub struct TrinityEscrow;
 
 #[contractimpl]
 impl TrinityEscrow {
-    pub fn version(_env: Env) -> u32 {
-        1
+    pub fn version(env: Env) -> u32 {
+        logic::version(&env)
     }
 }
 
 #[cfg(test)]
-mod test {
-    use super::*;
-
-    #[test]
-    fn reports_contract_version() {
-        let env = Env::default();
-        let contract_id = env.register(TrinityEscrow, ());
-        let client = TrinityEscrowClient::new(&env, &contract_id);
-
-        assert_eq!(client.version(), 1);
-    }
-}
+mod test;
