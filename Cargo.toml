@@ -2,5 +2,8 @@
 members = ["contracts/trinity-escrow"]
 resolver = "2"
 
+[workspace.dependencies]
+soroban-sdk = "=30.1.0"
+
 [profile.release]
 overflow-checks = true
