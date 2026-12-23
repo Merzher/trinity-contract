@@ -19,6 +19,11 @@ impl TrinityEscrow {
     pub fn version(env: Env) -> u32 {
         logic::version(&env)
     }
+
+    /// Returns whether a lifecycle state transition is allowed.
+    pub fn can_transition(from: EscrowStatus, to: EscrowStatus) -> bool {
+        from.can_transition_to(&to)
+    }
 }
 
 #[cfg(test)]

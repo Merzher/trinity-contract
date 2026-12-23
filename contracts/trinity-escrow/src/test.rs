@@ -9,3 +9,29 @@ fn reports_contract_version() {
 
     assert_eq!(client.version(), 1);
 }
+
+#[test]
+fn allows_valid_lifecycle_transitions() {
+    let env = Env::default();
+    let contract_id = env.register(TrinityEscrow, ());
+    let client = TrinityEscrowClient::new(&env, &contract_id);
+
+    assert!(client.can_transition(&EscrowStatus::Pending, &EscrowStatus::Funded));
+    assert!(client.can_transition(&EscrowStatus::Funded, &EscrowStatus::Released));
+    assert!(client.can_transition(&EscrowStatus::Funded, &EscrowStatus::Disputed));
+    assert!(client.can_transition(&EscrowStatus::Disputed, &EscrowStatus::Released));
+    assert!(client.can_transition(&EscrowStatus::Disputed, &EscrowStatus::Cancelled));
+    assert!(client.can_transition(&EscrowStatus::Pending, &EscrowStatus::Cancelled));
+}
+
+#[test]
+fn rejects_invalid_lifecycle_transitions() {
+    let env = Env::default();
+    let contract_id = env.register(TrinityEscrow, ());
+    let client = TrinityEscrowClient::new(&env, &contract_id);
+
+    assert!(!client.can_transition(&EscrowStatus::Pending, &EscrowStatus::Released));
+    assert!(!client.can_transition(&EscrowStatus::Released, &EscrowStatus::Funded));
+    assert!(!client.can_transition(&EscrowStatus::Cancelled, &EscrowStatus::Funded));
+    assert!(!client.can_transition(&EscrowStatus::Disputed, &EscrowStatus::Funded));
+}
