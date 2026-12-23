@@ -7,7 +7,7 @@ mod storage;
 mod types;
 
 pub use errors::ContractError;
-pub use types::EscrowStatus;
+pub use types::{ContractConfig, EscrowStatus};
 
 use soroban_sdk::{contract, contractimpl, Env};
 
@@ -18,6 +18,11 @@ pub struct TrinityEscrow;
 impl TrinityEscrow {
     pub fn version(env: Env) -> u32 {
         logic::version(&env)
+    }
+
+    /// Returns the current versioned contract configuration.
+    pub fn config(env: Env) -> ContractConfig {
+        logic::config(&env)
     }
 }
 
