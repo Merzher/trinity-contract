@@ -1,4 +1,4 @@
-use soroban_sdk::{contracttype, Address, String, Vec};
+use soroban_sdk::{contracttype, Address, BytesN, String, Vec};
 
 /// On-chain lifecycle state for an escrow deal.
 #[contracttype]
@@ -113,6 +113,22 @@ impl Role {
                 | (Role::Arbitrator, Permission::ResolveDispute)
         )
     }
+/// Immutable milestone terms for an escrow deal.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct MilestoneTerms {
+    pub amount: i128,
+    pub description_hash: BytesN<32>,
+    pub due_date: u64,
+/// Immutable deal terms defined at escrow creation.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DealTerms {
+    pub creator: Address,
+    pub recipient: Address,
+    pub asset: Address,
+    pub amount: i128,
+    pub deadline: u64,
 }
 
 /// Participant roles in a deal.
