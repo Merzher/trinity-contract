@@ -18,6 +18,10 @@ pub fn config(env: &Env) -> ContractConfig {
 }
 
 pub fn initialize(env: &Env, creator: &Address, config: &ContractConfig) -> Result<(), ContractError> {
+    if storage::is_initialized(env) {
+        return Err(ContractError::AlreadyInitialized);
+    }
+
     creator.require_auth();
 
     if config.config_version != ContractConfig::CURRENT_VERSION || config.fee_bps > 10_000 {

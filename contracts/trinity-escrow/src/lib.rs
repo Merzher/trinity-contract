@@ -33,6 +33,9 @@ impl TrinityEscrow {
         logic::config(&env)
     }
 
+    /// Initializes the contract once with a creator and validated configuration.
+    pub fn initialize(env: Env, creator: Address, config: ContractConfig) -> Result<(), ContractError> {
+        logic::initialize(&env, &creator, &config)
     /// Initializes the contract with a creator and validated configuration.
     pub fn initialize(env: Env, creator: Address, config: ContractConfig) -> Result<(), ContractError> {
         logic::initialize(&env, &creator, &config)
