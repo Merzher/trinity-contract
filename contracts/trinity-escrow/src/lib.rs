@@ -7,9 +7,9 @@ mod storage;
 mod types;
 
 pub use errors::ContractError;
-pub use types::{ContractConfig, EscrowStatus};
+pub use types::{ContractConfig, EscrowStatus, MilestoneTerms};
 
-use soroban_sdk::{contract, contractimpl, Env};
+use soroban_sdk::{contract, contractimpl, Env, Vec};
 
 #[contract]
 pub struct TrinityEscrow;
@@ -23,9 +23,16 @@ impl TrinityEscrow {
     /// Returns whether a lifecycle state transition is allowed.
     pub fn can_transition(from: EscrowStatus, to: EscrowStatus) -> bool {
         from.can_transition_to(&to)
+    }
+
     /// Returns the current versioned contract configuration.
     pub fn config(env: Env) -> ContractConfig {
         logic::config(&env)
+    }
+
+    /// Returns immutable milestone terms when they have been stored.
+    pub fn milestone_terms(env: Env) -> Option<Vec<MilestoneTerms>> {
+        logic::milestone_terms(&env)
     }
 }
 
