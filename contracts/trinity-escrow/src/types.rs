@@ -74,6 +74,19 @@ impl ContractConfig {
             paused: false,
         }
     }
+}
+
+/// Immutable deal terms defined at escrow creation.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DealTerms {
+    pub creator: Address,
+    pub recipient: Address,
+    pub asset: Address,
+    pub amount: i128,
+    pub deadline: u64,
+}
+
 /// Participant roles in a deal.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
