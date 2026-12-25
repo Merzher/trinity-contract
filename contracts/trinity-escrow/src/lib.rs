@@ -7,6 +7,7 @@ mod storage;
 mod types;
 
 pub use errors::ContractError;
+pub use types::{ContractConfig, EscrowStatus, Permission, Role};
 pub use types::{ContractConfig, EscrowStatus, MilestoneTerms};
 pub use types::{ContractConfig, DealTerms, EscrowStatus};
 
@@ -31,6 +32,9 @@ impl TrinityEscrow {
         logic::config(&env)
     }
 
+    /// Returns whether a role is authorized for a permission.
+    pub fn can_perform(role: Role, permission: Permission) -> bool {
+        role.can(permission)
     /// Returns immutable milestone terms when they have been stored.
     pub fn milestone_terms(env: Env) -> Option<Vec<MilestoneTerms>> {
         logic::milestone_terms(&env)

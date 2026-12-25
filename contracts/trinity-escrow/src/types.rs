@@ -76,6 +76,43 @@ impl ContractConfig {
     }
 }
 
+/// Authorized roles in the escrow contract.
+#[contracttype]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Role {
+    Creator = 0,
+    Recipient = 1,
+    Arbitrator = 2,
+}
+
+/// Actions that can be guarded by role permissions.
+#[contracttype]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Permission {
+    InitializeDeal = 0,
+    FundDeal = 1,
+    ReleaseMilestone = 2,
+    RaiseDispute = 3,
+    ResolveDispute = 4,
+    CancelDeal = 5,
+}
+
+impl Role {
+    pub fn can(self, permission: Permission) -> bool {
+        matches!(
+            (self, permission),
+            (Role::Creator, Permission::InitializeDeal)
+                | (Role::Creator, Permission::FundDeal)
+                | (Role::Creator, Permission::ReleaseMilestone)
+                | (Role::Creator, Permission::RaiseDispute)
+                | (Role::Creator, Permission::CancelDeal)
+                | (Role::Recipient, Permission::RaiseDispute)
+                | (Role::Recipient, Permission::CancelDeal)
+                | (Role::Arbitrator, Permission::ResolveDispute)
+        )
+    }
 /// Immutable milestone terms for an escrow deal.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
