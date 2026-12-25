@@ -7,9 +7,12 @@ mod storage;
 mod types;
 
 pub use errors::ContractError;
-pub use types::{ContractConfig, EscrowStatus};
+pub use types::{ContractConfig, EscrowStatus, Permission, Role};
+pub use types::{ContractConfig, EscrowStatus, MilestoneTerms};
+pub use types::{ContractConfig, DealTerms, EscrowStatus};
 
 use soroban_sdk::{contract, contractimpl, Address, Env};
+use soroban_sdk::{contract, contractimpl, Env, Vec};
 
 #[contract]
 pub struct TrinityEscrow;
@@ -33,6 +36,18 @@ impl TrinityEscrow {
     /// Initializes the contract once with a creator and validated configuration.
     pub fn initialize(env: Env, creator: Address, config: ContractConfig) -> Result<(), ContractError> {
         logic::initialize(&env, &creator, &config)
+    /// Initializes the contract with a creator and validated configuration.
+    pub fn initialize(env: Env, creator: Address, config: ContractConfig) -> Result<(), ContractError> {
+        logic::initialize(&env, &creator, &config)
+    /// Returns whether a role is authorized for a permission.
+    pub fn can_perform(role: Role, permission: Permission) -> bool {
+        role.can(permission)
+    /// Returns immutable milestone terms when they have been stored.
+    pub fn milestone_terms(env: Env) -> Option<Vec<MilestoneTerms>> {
+        logic::milestone_terms(&env)
+    /// Returns immutable deal terms when they have been stored.
+    pub fn deal_terms(env: Env) -> Option<DealTerms> {
+        logic::deal_terms(&env)
     }
 }
 
