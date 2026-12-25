@@ -1,12 +1,14 @@
-use soroban_sdk::{contracttype, Env};
+use soroban_sdk::{Address, Env};
 
 use crate::types::ContractConfig;
 
-#[contracttype]
+#[soroban_sdk::contracttype]
 #[derive(Clone)]
 pub enum DataKey {
     Version,
     Config,
+    Creator,
+    Initialized,
 }
 
 pub fn set_version(env: &Env, version: u32) {
@@ -26,4 +28,16 @@ pub fn get_config(env: &Env) -> ContractConfig {
         .instance()
         .get(&DataKey::Config)
         .unwrap_or_else(ContractConfig::default_v1)
+}
+
+pub fn set_creator(env: &Env, creator: &Address) {
+    env.storage().instance().set(&DataKey::Creator, creator);
+}
+
+pub fn is_initialized(env: &Env) -> bool {
+    env.storage().instance().has(&DataKey::Initialized)
+}
+
+pub fn set_initialized(env: &Env) {
+    env.storage().instance().set(&DataKey::Initialized, &true);
 }
