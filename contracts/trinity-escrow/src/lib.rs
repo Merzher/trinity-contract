@@ -9,7 +9,7 @@ mod types;
 pub use errors::ContractError;
 pub use types::{ContractConfig, EscrowStatus};
 
-use soroban_sdk::{contract, contractimpl, Env};
+use soroban_sdk::{contract, contractimpl, Address, Env};
 
 #[contract]
 pub struct TrinityEscrow;
@@ -23,9 +23,16 @@ impl TrinityEscrow {
     /// Returns whether a lifecycle state transition is allowed.
     pub fn can_transition(from: EscrowStatus, to: EscrowStatus) -> bool {
         from.can_transition_to(&to)
+    }
+
     /// Returns the current versioned contract configuration.
     pub fn config(env: Env) -> ContractConfig {
         logic::config(&env)
+    }
+
+    /// Initializes the contract with a creator and validated configuration.
+    pub fn initialize(env: Env, creator: Address, config: ContractConfig) -> Result<(), ContractError> {
+        logic::initialize(&env, &creator, &config)
     }
 }
 
