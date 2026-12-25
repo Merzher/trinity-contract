@@ -7,9 +7,10 @@ mod storage;
 mod types;
 
 pub use errors::ContractError;
+pub use types::{ContractConfig, EscrowStatus, MilestoneTerms};
 pub use types::{ContractConfig, DealTerms, EscrowStatus};
 
-use soroban_sdk::{contract, contractimpl, Env};
+use soroban_sdk::{contract, contractimpl, Env, Vec};
 
 #[contract]
 pub struct TrinityEscrow;
@@ -30,6 +31,9 @@ impl TrinityEscrow {
         logic::config(&env)
     }
 
+    /// Returns immutable milestone terms when they have been stored.
+    pub fn milestone_terms(env: Env) -> Option<Vec<MilestoneTerms>> {
+        logic::milestone_terms(&env)
     /// Returns immutable deal terms when they have been stored.
     pub fn deal_terms(env: Env) -> Option<DealTerms> {
         logic::deal_terms(&env)

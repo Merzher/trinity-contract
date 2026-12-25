@@ -1,3 +1,6 @@
+use soroban_sdk::{Env, Vec};
+
+use crate::types::{ContractConfig, MilestoneTerms};
 use soroban_sdk::Env;
 
 use crate::types::{ContractConfig, DealTerms};
@@ -7,6 +10,7 @@ use crate::types::{ContractConfig, DealTerms};
 pub enum DataKey {
     Version,
     Config,
+    MilestoneTerms,
     DealTerms,
 }
 
@@ -29,6 +33,12 @@ pub fn get_config(env: &Env) -> ContractConfig {
         .unwrap_or_else(ContractConfig::default_v1)
 }
 
+pub fn set_milestone_terms(env: &Env, terms: &Vec<MilestoneTerms>) {
+    env.storage().instance().set(&DataKey::MilestoneTerms, terms);
+}
+
+pub fn get_milestone_terms(env: &Env) -> Option<Vec<MilestoneTerms>> {
+    env.storage().instance().get(&DataKey::MilestoneTerms)
 pub fn set_deal_terms(env: &Env, terms: &DealTerms) {
     env.storage().instance().set(&DataKey::DealTerms, terms);
 }
