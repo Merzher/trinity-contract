@@ -83,6 +83,15 @@ pub struct MilestoneTerms {
     pub amount: i128,
     pub description_hash: BytesN<32>,
     pub due_date: u64,
+/// Immutable deal terms defined at escrow creation.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DealTerms {
+    pub creator: Address,
+    pub recipient: Address,
+    pub asset: Address,
+    pub amount: i128,
+    pub deadline: u64,
 }
 
 /// Participant roles in a deal.
