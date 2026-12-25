@@ -7,7 +7,7 @@ mod storage;
 mod types;
 
 pub use errors::ContractError;
-pub use types::{ContractConfig, EscrowStatus};
+pub use types::{ContractConfig, DealTerms, EscrowStatus};
 
 use soroban_sdk::{contract, contractimpl, Env};
 
@@ -23,9 +23,16 @@ impl TrinityEscrow {
     /// Returns whether a lifecycle state transition is allowed.
     pub fn can_transition(from: EscrowStatus, to: EscrowStatus) -> bool {
         from.can_transition_to(&to)
+    }
+
     /// Returns the current versioned contract configuration.
     pub fn config(env: Env) -> ContractConfig {
         logic::config(&env)
+    }
+
+    /// Returns immutable deal terms when they have been stored.
+    pub fn deal_terms(env: Env) -> Option<DealTerms> {
+        logic::deal_terms(&env)
     }
 }
 

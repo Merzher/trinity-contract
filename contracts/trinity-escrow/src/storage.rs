@@ -1,12 +1,13 @@
-use soroban_sdk::{contracttype, Env};
+use soroban_sdk::Env;
 
-use crate::types::ContractConfig;
+use crate::types::{ContractConfig, DealTerms};
 
-#[contracttype]
+#[soroban_sdk::contracttype]
 #[derive(Clone)]
 pub enum DataKey {
     Version,
     Config,
+    DealTerms,
 }
 
 pub fn set_version(env: &Env, version: u32) {
@@ -26,4 +27,12 @@ pub fn get_config(env: &Env) -> ContractConfig {
         .instance()
         .get(&DataKey::Config)
         .unwrap_or_else(ContractConfig::default_v1)
+}
+
+pub fn set_deal_terms(env: &Env, terms: &DealTerms) {
+    env.storage().instance().set(&DataKey::DealTerms, terms);
+}
+
+pub fn get_deal_terms(env: &Env) -> Option<DealTerms> {
+    env.storage().instance().get(&DataKey::DealTerms)
 }
