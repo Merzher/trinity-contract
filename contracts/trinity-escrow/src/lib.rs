@@ -11,6 +11,7 @@ pub use types::{ContractConfig, EscrowStatus, Permission, Role};
 pub use types::{ContractConfig, EscrowStatus, MilestoneTerms};
 pub use types::{ContractConfig, DealTerms, EscrowStatus};
 
+use soroban_sdk::{contract, contractimpl, Address, Env};
 use soroban_sdk::{contract, contractimpl, Env, Vec};
 
 #[contract]
@@ -32,6 +33,9 @@ impl TrinityEscrow {
         logic::config(&env)
     }
 
+    /// Initializes the contract with a creator and validated configuration.
+    pub fn initialize(env: Env, creator: Address, config: ContractConfig) -> Result<(), ContractError> {
+        logic::initialize(&env, &creator, &config)
     /// Returns whether a role is authorized for a permission.
     pub fn can_perform(role: Role, permission: Permission) -> bool {
         role.can(permission)

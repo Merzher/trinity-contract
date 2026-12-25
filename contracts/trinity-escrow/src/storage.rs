@@ -1,3 +1,4 @@
+use soroban_sdk::{Address, Env};
 use soroban_sdk::{Env, Vec};
 
 use crate::types::{ContractConfig, MilestoneTerms};
@@ -10,6 +11,8 @@ use crate::types::{ContractConfig, DealTerms};
 pub enum DataKey {
     Version,
     Config,
+    Creator,
+    Initialized,
     MilestoneTerms,
     DealTerms,
 }
@@ -33,6 +36,16 @@ pub fn get_config(env: &Env) -> ContractConfig {
         .unwrap_or_else(ContractConfig::default_v1)
 }
 
+pub fn set_creator(env: &Env, creator: &Address) {
+    env.storage().instance().set(&DataKey::Creator, creator);
+}
+
+pub fn is_initialized(env: &Env) -> bool {
+    env.storage().instance().has(&DataKey::Initialized)
+}
+
+pub fn set_initialized(env: &Env) {
+    env.storage().instance().set(&DataKey::Initialized, &true);
 pub fn set_milestone_terms(env: &Env, terms: &Vec<MilestoneTerms>) {
     env.storage().instance().set(&DataKey::MilestoneTerms, terms);
 }
