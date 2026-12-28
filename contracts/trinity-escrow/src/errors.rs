@@ -21,6 +21,8 @@ pub enum ContractError {
     // Validation / input (3xx)
     InvalidAmount = 300,
     InvalidConfiguration = 301,
+    InvalidAddress = 302,
+    InvalidAsset = 303,
 
     // State / funds (4xx)
     InvalidState = 400,

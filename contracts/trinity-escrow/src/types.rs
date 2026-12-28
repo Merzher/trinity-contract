@@ -131,6 +131,20 @@ pub struct DealTerms {
     pub deadline: u64,
 }
 
+impl DealTerms {
+    pub fn validate(&self) -> Result<(), crate::ContractError> {
+        if self.creator == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
+        }
+        // Supported escrow assets are represented by Stellar/Soroban token contract addresses.
+        // Reject configurations where the asset is not distinct from participants.
+        if self.asset == self.creator || self.asset == self.recipient {
+            return Err(crate::ContractError::InvalidAsset);
+        }
+        Ok(())
+    }
+}
+
 /// Participant roles in a deal.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]

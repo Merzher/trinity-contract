@@ -40,3 +40,17 @@ fn rejects_invalid_lifecycle_transitions() {
     assert_eq!(cfg.fee_bps, 0);
     assert_eq!(cfg.paused, false);
 }
+
+
+#[test]
+fn rejects_asset_matching_participant() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(TrinityEscrow, ());
+    let client = TrinityEscrowClient::new(&env, &contract_id);
+    let creator = Address::generate(&env);
+    let recipient = Address::generate(&env);
+    let terms = DealTerms { creator: creator.clone(), recipient, asset: creator.clone(), amount: 100, deadline: 10 };
+    let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
+    assert_eq!(err, ContractError::InvalidAsset);
+}
