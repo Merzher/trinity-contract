@@ -131,6 +131,18 @@ pub struct DealTerms {
     pub deadline: u64,
 }
 
+impl DealTerms {
+    pub fn validate_participants(&self) -> Result<(), crate::ContractError> {
+        if self.creator == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
+        }
+        if self.asset == self.creator || self.asset == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
+        }
+        Ok(())
+    }
+}
+
 /// Participant roles in a deal.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
