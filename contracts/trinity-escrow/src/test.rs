@@ -40,3 +40,21 @@ fn rejects_invalid_lifecycle_transitions() {
     assert_eq!(cfg.fee_bps, 0);
     assert_eq!(cfg.paused, false);
 }
+
+
+#[test]
+fn rejects_milestone_sum_mismatch() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(TrinityEscrow, ());
+    let client = TrinityEscrowClient::new(&env, &contract_id);
+    let creator = Address::generate(&env);
+    let recipient = Address::generate(&env);
+    let asset = Address::generate(&env);
+    let mut milestones = Vec::new(&env);
+    milestones.push_back(MilestoneTerms { amount: 40, description_hash: BytesN::from_array(&env, &[1;32]), due_date: 1 });
+    milestones.push_back(MilestoneTerms { amount: 50, description_hash: BytesN::from_array(&env, &[2;32]), due_date: 2 });
+    let terms = DealTerms { creator: creator.clone(), recipient, asset, amount: 100, deadline: 10, milestones };
+    let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
+    assert_eq!(err, ContractError::InvalidMilestone);
+}

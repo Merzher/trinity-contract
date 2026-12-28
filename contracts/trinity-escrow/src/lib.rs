@@ -45,6 +45,13 @@ impl TrinityEscrow {
     /// Returns immutable milestone terms when they have been stored.
     pub fn milestone_terms(env: Env) -> Option<Vec<MilestoneTerms>> {
         logic::milestone_terms(&env)
+    }
+
+    /// Stores deal terms after validating milestone totals.
+    pub fn set_deal_terms(env: Env, creator: Address, terms: DealTerms) -> Result<(), ContractError> {
+        logic::set_deal_terms(&env, &creator, &terms)
+    }
+
     /// Returns immutable deal terms when they have been stored.
     pub fn deal_terms(env: Env) -> Option<DealTerms> {
         logic::deal_terms(&env)
