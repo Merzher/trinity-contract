@@ -131,6 +131,16 @@ pub struct DealTerms {
     pub deadline: u64,
 }
 
+impl DealTerms {
+    pub fn validate_amounts(&self) -> Result<(), crate::ContractError> {
+        if self.amount <= 0 {
+            return Err(crate::ContractError::InvalidAmount);
+        }
+        Ok(())
+    }
+}
+
+
 /// Participant roles in a deal.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]

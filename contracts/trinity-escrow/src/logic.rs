@@ -42,6 +42,15 @@ pub fn authorize(role: Role, permission: Permission) -> Result<(), ContractError
     }
 pub fn milestone_terms(env: &Env) -> Option<Vec<MilestoneTerms>> {
     storage::get_milestone_terms(env)
+}
+
+pub fn set_deal_terms(env: &Env, creator: &Address, terms: &DealTerms) -> Result<(), crate::ContractError> {
+    creator.require_auth();
+    terms.validate_amounts()?;
+    storage::set_deal_terms(env, terms);
+    Ok(())
+}
+
 pub fn deal_terms(env: &Env) -> Option<DealTerms> {
     storage::get_deal_terms(env)
 }
