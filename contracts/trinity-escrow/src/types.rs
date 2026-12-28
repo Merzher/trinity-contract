@@ -129,6 +129,24 @@ pub struct DealTerms {
     pub asset: Address,
     pub amount: i128,
     pub deadline: u64,
+    pub milestones: Vec<MilestoneTerms>,
+    pub metadata: BytesN<32>,
+}
+
+impl DealTerms {
+    pub const MAX_MILESTONES: u32 = 20;
+
+    pub fn validate_limits(&self) -> Result<(), crate::ContractError> {
+        if self.milestones.is_empty() {
+            return Err(crate::ContractError::InvalidMilestone);
+        }
+        if self.milestones.len() > Self::MAX_MILESTONES {
+            return Err(crate::ContractError::TooManyMilestones);
+        }
+        // metadata is fixed-size (32 bytes hash/reference) to bound on-chain storage.
+        let _ = self.metadata;
+        Ok(())
+    }
 }
 
 /// Participant roles in a deal.
