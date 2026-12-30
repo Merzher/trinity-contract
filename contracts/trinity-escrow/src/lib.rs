@@ -47,6 +47,7 @@ impl TrinityEscrow {
         logic::milestone_terms(&env)
     }
 
+    /// Stores deal terms after validating milestone totals.
     /// Stores deal terms after validating amount values.
     /// Stores deal terms after validating the escrow asset and participants.
     /// Stores deal terms after validating participant addresses and role separation.

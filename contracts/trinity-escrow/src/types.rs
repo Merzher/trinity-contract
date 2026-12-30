@@ -129,6 +129,34 @@ pub struct DealTerms {
     pub asset: Address,
     pub amount: i128,
     pub deadline: u64,
+    pub milestones: Vec<MilestoneTerms>,
+}
+
+impl DealTerms {
+    pub fn validate(&self) -> Result<(), crate::ContractError> {
+        if self.amount <= 0 {
+            return Err(crate::ContractError::InvalidAmount);
+        }
+        if self.milestones.is_empty() {
+            return Err(crate::ContractError::InvalidMilestone);
+        }
+
+        let mut sum: i128 = 0;
+        let mut i: u32 = 0;
+        while i < self.milestones.len() {
+            let m = self.milestones.get(i).ok_or(crate::ContractError::InvalidMilestone)?;
+            if m.amount <= 0 {
+                return Err(crate::ContractError::InvalidAmount);
+            }
+            sum = sum.checked_add(m.amount).ok_or(crate::ContractError::InvalidAmount)?;
+            i += 1;
+        }
+
+        if sum != self.amount {
+            return Err(crate::ContractError::InvalidMilestone);
+        }
+        Ok(())
+    }
 }
 
 impl DealTerms {
