@@ -135,6 +135,20 @@ impl DealTerms {
     pub fn validate_amounts(&self) -> Result<(), crate::ContractError> {
         if self.amount <= 0 {
             return Err(crate::ContractError::InvalidAmount);
+    pub fn validate(&self) -> Result<(), crate::ContractError> {
+        if self.creator == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
+        }
+        // Supported escrow assets are represented by Stellar/Soroban token contract addresses.
+        // Reject configurations where the asset is not distinct from participants.
+        if self.asset == self.creator || self.asset == self.recipient {
+            return Err(crate::ContractError::InvalidAsset);
+    pub fn validate_participants(&self) -> Result<(), crate::ContractError> {
+        if self.creator == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
+        }
+        if self.asset == self.creator || self.asset == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
         }
         Ok(())
     }
