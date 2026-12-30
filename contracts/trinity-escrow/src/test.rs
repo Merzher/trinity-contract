@@ -43,6 +43,7 @@ fn rejects_invalid_lifecycle_transitions() {
 
 
 #[test]
+fn rejects_non_positive_deal_amount() {
 fn rejects_asset_matching_participant() {
 fn rejects_same_creator_and_recipient() {
     let env = Env::default();
@@ -51,6 +52,10 @@ fn rejects_same_creator_and_recipient() {
     let client = TrinityEscrowClient::new(&env, &contract_id);
     let creator = Address::generate(&env);
     let recipient = Address::generate(&env);
+    let asset = Address::generate(&env);
+    let terms = DealTerms { creator: creator.clone(), recipient, asset, amount: 0, deadline: 10 };
+    let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
+    assert_eq!(err, ContractError::InvalidAmount);
     let terms = DealTerms { creator: creator.clone(), recipient, asset: creator.clone(), amount: 100, deadline: 10 };
     let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
     assert_eq!(err, ContractError::InvalidAsset);

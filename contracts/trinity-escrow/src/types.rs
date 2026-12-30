@@ -132,6 +132,9 @@ pub struct DealTerms {
 }
 
 impl DealTerms {
+    pub fn validate_amounts(&self) -> Result<(), crate::ContractError> {
+        if self.amount <= 0 {
+            return Err(crate::ContractError::InvalidAmount);
     pub fn validate(&self) -> Result<(), crate::ContractError> {
         if self.creator == self.recipient {
             return Err(crate::ContractError::InvalidAddress);
@@ -150,6 +153,7 @@ impl DealTerms {
         Ok(())
     }
 }
+
 
 /// Participant roles in a deal.
 #[contracttype]
