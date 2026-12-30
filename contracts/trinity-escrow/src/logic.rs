@@ -47,6 +47,7 @@ pub fn milestone_terms(env: &Env) -> Option<Vec<MilestoneTerms>> {
 pub fn set_deal_terms(env: &Env, creator: &Address, terms: &DealTerms) -> Result<(), crate::ContractError> {
     creator.require_auth();
     terms.validate()?;
+    terms.validate_participants()?;
     storage::set_deal_terms(env, terms);
     Ok(())
 }

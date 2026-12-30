@@ -44,6 +44,7 @@ fn rejects_invalid_lifecycle_transitions() {
 
 #[test]
 fn rejects_asset_matching_participant() {
+fn rejects_same_creator_and_recipient() {
     let env = Env::default();
     env.mock_all_auths();
     let contract_id = env.register(TrinityEscrow, ());
@@ -53,4 +54,8 @@ fn rejects_asset_matching_participant() {
     let terms = DealTerms { creator: creator.clone(), recipient, asset: creator.clone(), amount: 100, deadline: 10 };
     let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
     assert_eq!(err, ContractError::InvalidAsset);
+    let asset = Address::generate(&env);
+    let terms = DealTerms { creator: creator.clone(), recipient: creator.clone(), asset, amount: 100, deadline: 10 };
+    let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
+    assert_eq!(err, ContractError::InvalidAddress);
 }
