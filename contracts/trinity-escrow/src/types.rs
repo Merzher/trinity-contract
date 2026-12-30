@@ -149,6 +149,57 @@ impl DealTerms {
     }
 }
 
+impl DealTerms {
+    pub fn validate(&self) -> Result<(), crate::ContractError> {
+        if self.amount <= 0 {
+            return Err(crate::ContractError::InvalidAmount);
+        }
+        if self.milestones.is_empty() {
+            return Err(crate::ContractError::InvalidMilestone);
+        }
+
+        let mut sum: i128 = 0;
+        let mut i: u32 = 0;
+        while i < self.milestones.len() {
+            let m = self.milestones.get(i).ok_or(crate::ContractError::InvalidMilestone)?;
+            if m.amount <= 0 {
+                return Err(crate::ContractError::InvalidAmount);
+            }
+            sum = sum.checked_add(m.amount).ok_or(crate::ContractError::InvalidAmount)?;
+            i += 1;
+        }
+
+        if sum != self.amount {
+            return Err(crate::ContractError::InvalidMilestone);
+        }
+        Ok(())
+    }
+}
+
+impl DealTerms {
+    pub fn validate_amounts(&self) -> Result<(), crate::ContractError> {
+        if self.amount <= 0 {
+            return Err(crate::ContractError::InvalidAmount);
+    pub fn validate(&self) -> Result<(), crate::ContractError> {
+        if self.creator == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
+        }
+        // Supported escrow assets are represented by Stellar/Soroban token contract addresses.
+        // Reject configurations where the asset is not distinct from participants.
+        if self.asset == self.creator || self.asset == self.recipient {
+            return Err(crate::ContractError::InvalidAsset);
+    pub fn validate_participants(&self) -> Result<(), crate::ContractError> {
+        if self.creator == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
+        }
+        if self.asset == self.creator || self.asset == self.recipient {
+            return Err(crate::ContractError::InvalidAddress);
+        }
+        Ok(())
+    }
+}
+
+
 /// Participant roles in a deal.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]

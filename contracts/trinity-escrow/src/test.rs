@@ -44,6 +44,10 @@ fn rejects_invalid_lifecycle_transitions() {
 
 #[test]
 fn rejects_too_many_milestones() {
+fn rejects_milestone_sum_mismatch() {
+fn rejects_non_positive_deal_amount() {
+fn rejects_asset_matching_participant() {
+fn rejects_same_creator_and_recipient() {
     let env = Env::default();
     env.mock_all_auths();
     let contract_id = env.register(TrinityEscrow, ());
@@ -60,4 +64,19 @@ fn rejects_too_many_milestones() {
     let terms = DealTerms { creator: creator.clone(), recipient, asset, amount: 21, deadline: 10, milestones, metadata: BytesN::from_array(&env, &[9;32]) };
     let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
     assert_eq!(err, ContractError::TooManyMilestones);
+    milestones.push_back(MilestoneTerms { amount: 40, description_hash: BytesN::from_array(&env, &[1;32]), due_date: 1 });
+    milestones.push_back(MilestoneTerms { amount: 50, description_hash: BytesN::from_array(&env, &[2;32]), due_date: 2 });
+    let terms = DealTerms { creator: creator.clone(), recipient, asset, amount: 100, deadline: 10, milestones };
+    let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
+    assert_eq!(err, ContractError::InvalidMilestone);
+    let terms = DealTerms { creator: creator.clone(), recipient, asset, amount: 0, deadline: 10 };
+    let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
+    assert_eq!(err, ContractError::InvalidAmount);
+    let terms = DealTerms { creator: creator.clone(), recipient, asset: creator.clone(), amount: 100, deadline: 10 };
+    let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
+    assert_eq!(err, ContractError::InvalidAsset);
+    let asset = Address::generate(&env);
+    let terms = DealTerms { creator: creator.clone(), recipient: creator.clone(), asset, amount: 100, deadline: 10 };
+    let err = client.try_set_deal_terms(&creator, &terms).unwrap_err().unwrap();
+    assert_eq!(err, ContractError::InvalidAddress);
 }

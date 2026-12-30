@@ -49,6 +49,13 @@ pub fn set_deal_terms(env: &Env, creator: &Address, terms: &DealTerms) -> Result
     terms.validate_limits()?;
     storage::set_deal_terms(env, terms);
     storage::set_milestone_terms(env, &terms.milestones);
+    terms.validate()?;
+    storage::set_deal_terms(env, terms);
+    storage::set_milestone_terms(env, &terms.milestones);
+    terms.validate_amounts()?;
+    terms.validate()?;
+    terms.validate_participants()?;
+    storage::set_deal_terms(env, terms);
     Ok(())
 }
 

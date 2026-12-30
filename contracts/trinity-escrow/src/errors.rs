@@ -1,12 +1,5 @@
 use soroban_sdk::contracterror;
 
-/// Contract-wide error codes with stable meanings.
-///
-/// Codes are grouped by domain and must remain stable once published:
-/// - 1xx: initialization / lifecycle
-/// - 2xx: authorization
-/// - 3xx: validation / input
-/// - 4xx: state / funds
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
@@ -21,6 +14,9 @@ pub enum ContractError {
     // Validation / input (3xx)
     InvalidAmount = 300,
     InvalidConfiguration = 301,
+    InvalidMilestone = 304,
+    InvalidAddress = 302,
+    InvalidAsset = 303,
     InvalidMilestone = 304,
     TooManyMilestones = 305,
     MetadataTooLarge = 306,
